@@ -1,0 +1,14 @@
+0
+0b1010
+0xFF
+1
+10
+3.14
+binar
+hexazecimal
+index
+limita
+medie
+suma
+total
+w

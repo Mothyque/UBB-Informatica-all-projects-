@@ -1,0 +1,25 @@
+int suma(int limita) {
+    int total = 0;
+    int index = 0;
+    float medie = 3.14;
+    int hexazecimal = 0xFF;
+    int binar = 0b1010;
+
+    while (index < limita) {
+        total = total + index;
+        index = index + 1;
+    }
+
+    if (total >= 10) {
+        afiseaza medie;
+    } else {
+        afiseaza total;
+    }
+
+    cattimp(index) executa {
+        total = total + 1;
+    }
+    sfcattimp
+
+    return total;
+}

@@ -1,0 +1,26 @@
+struct Punct {
+    float x;
+    float y;
+}
+
+int suma(int limita) {
+    int total = 0;
+    int index = 0;
+    float medie = 3.14;
+    Punct p;
+
+    citeste limita;
+
+    while (index < limita) {
+        total = total + index;
+        index = index + 1;
+    }
+
+    if (total >= 10) {
+        afiseaza medie;
+    } else {
+        afiseaza total;
+    }
+
+    return total;
+}

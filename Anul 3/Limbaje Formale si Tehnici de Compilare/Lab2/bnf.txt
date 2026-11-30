@@ -1,12 +1,12 @@
 <file>            ::= <alphabet> "\n" <states> "\n" <initial_state> "\n" <final_states> "\n" <transitions>
 
 <alphabet>        ::= <symbol> | <symbol> "," <alphabet>
-<symbol>          ::= "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "x" | "X" | "b" | "B"
+<symbol>          ::= "+" | "-" | "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "a" | "b" | "c" | "d" | "e" | "f" | "A" | "B" | "C" | "D" | "E" | "F" | "x" | "X" | "u" | "U" | "l" | "L"
 
 <states>          ::= <state> | <state> "," <states>
-<state>           ::= "q0" | "q1" | "q2"
+<state>           ::= "q0" | "q_sign" | "q_dec" | "q_zero" | "q_oct" | "q_hex_pref" | "q_hex" | "q_bin_pref" | "q_bin" | "q_u" | "q_ul" | "q_ull" | "q_l" | "q_lu" | "q_ll" | "q_llu"
 
-<initial_state>   ::= <state>
+<initial_state>   ::= "q0"
 
 <final_states>    ::= <state> | <state> "," <final_states>
 

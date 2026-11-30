@@ -1,0 +1,6 @@
+{
+  "Name": "Lab02",
+  "ProjectType": "Process",
+  "Description": "Euroleague Season Stat Audit & Leaderboard",
+  "MainFile": "Main.xaml"
+}

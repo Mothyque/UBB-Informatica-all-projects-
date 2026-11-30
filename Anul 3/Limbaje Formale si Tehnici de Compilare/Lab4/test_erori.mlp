@@ -1,0 +1,5 @@
+int valoare = 12.34.56;
+int alta = 10;
+@caracter_invalid = 5;
+int rezultat = 10 & 2;
+int alt_rezultat = 20 # 3;

@@ -1,0 +1,9 @@
+int _inceput;
+int variabila1;
+int variabila_2;
+int CamelCase;
+int litereMARI;
+int abc123;
+int rezultat_final;
+_inceput = variabila1 + variabila_2;
+rezultat_final = CamelCase;

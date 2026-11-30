@@ -1,0 +1,7 @@
+float pi = 3.14;
+float zero = 0.0;
+float cuSemn = -12.5;
+float pozitiv = +7.25;
+float faraZecimale = 10.;
+float valoareMica = 0.001;
+float valoareMare = 123456.789;

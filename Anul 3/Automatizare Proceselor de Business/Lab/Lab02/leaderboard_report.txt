@@ -1,0 +1,14 @@
+EUROLEAGUE STAT AUDIT REPORT
+
+--- ROUND LEADERBOARD & PIR ANALYSIS ---
+Facundo Campazzo ( Real Madrid) | PIR: 22
+Mike James ( Monaco) | PIR: 23
+Sasha Vezenkov ( Olympiacos) | PIR: 27
+Mathias Lessort ( Panathinaikos) | PIR: 25
+Shane Larkin ( Anadolu Efes) | PIR: 22
+Markus Howard ( Baskonia) | PIR: 11
+Edy Tavares ( Real Madrid) | PIR: 22
+[SKIPPED - BUSINESS RULE EXCEPTION] Invalid stats for: Nikola Mirotic (Minutes: -55, Points: 20, Rebounds: 5, Assists: 2, Blocks: 0, Steals: 1)
+
+ROUND MVP: Sasha Vezenkov with PIR of 27
+Audit completed. Raw rows: 10 | Final active entries logged.
