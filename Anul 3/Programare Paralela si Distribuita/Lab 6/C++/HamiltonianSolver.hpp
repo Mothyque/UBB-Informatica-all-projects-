@@ -2,9 +2,8 @@
 #define HAMILTONIAN_SOLVER_HPP
 
 #include <vector>
-#include <thread>
+#include <future>
 #include <atomic>
-#include <mutex>
 #include "DirectedGraph.hpp"
 
 class HamiltonianSolver {
@@ -12,66 +11,67 @@ private:
     const DirectedGraph& graph;
     int start_vertex;
     std::atomic<bool> found{false};
-    std::mutex result_mutex;
-    std::vector<int> solution;
 
-    void search_sequential(int current, std::vector<int>& path, std::vector<bool>& visited) {
+    std::vector<int> search_sequential(int current, std::vector<int>& path, std::vector<bool>& visited) {
         if (found.load(std::memory_order_relaxed)) {
-            return;
+            return {};
         }
 
         if (static_cast<int>(path.size()) == graph.num_vertices) {
             if (graph.has_edge(current, start_vertex)) {
                 bool expected = false;
                 if (found.compare_exchange_strong(expected, true)) {
-                    std::lock_guard<std::mutex> lock(result_mutex);
-                    solution = path;
-                    solution.push_back(start_vertex);
+                    std::vector<int> cycle = path;
+                    cycle.push_back(start_vertex);
+                    return cycle;
                 }
             }
-            return;
+            return {};
         }
 
-        for (int next : graph.adj_list[current]) {
+        for (int next : graph.adj[current]) {
             if (found.load(std::memory_order_relaxed)) {
-                return;
+                return {};
             }
             if (!visited[next]) {
                 visited[next] = true;
                 path.push_back(next);
 
-                search_sequential(next, path, visited);
+                std::vector<int> res = search_sequential(next, path, visited);
+                if (!res.empty()) {
+                    return res;
+                }
 
                 path.pop_back();
                 visited[next] = false;
             }
         }
+        return {};
     }
 
-    void search_parallel(int current, std::vector<int> path, std::vector<bool> visited, int allocated_threads) {
+    std::vector<int> search_parallel(int current, std::vector<int> path, std::vector<bool> visited, int allocated_threads) {
         if (found.load(std::memory_order_relaxed)) {
-            return;
+            return {};
         }
 
         if (static_cast<int>(path.size()) == graph.num_vertices) {
             if (graph.has_edge(current, start_vertex)) {
                 bool expected = false;
                 if (found.compare_exchange_strong(expected, true)) {
-                    std::lock_guard<std::mutex> lock(result_mutex);
-                    solution = path;
-                    solution.push_back(start_vertex);
+                    std::vector<int> cycle = path;
+                    cycle.push_back(start_vertex);
+                    return cycle;
                 }
             }
-            return;
+            return {};
         }
 
         if (allocated_threads <= 1) {
-            search_sequential(current, path, visited);
-            return;
+            return search_sequential(current, path, visited);
         }
 
         std::vector<int> unvisited_neighbors;
-        for (int next : graph.adj_list[current]) {
+        for (int next : graph.adj[current]) {
             if (!visited[next]) {
                 unvisited_neighbors.push_back(next);
             }
@@ -79,10 +79,11 @@ private:
 
         int k = static_cast<int>(unvisited_neighbors.size());
         if (k == 0) {
-            return;
+            return {};
         }
 
-        std::vector<std::thread> workers;
+        std::vector<std::future<std::vector<int>>> futures;
+        std::vector<int> valid_result;
 
         if (allocated_threads >= k) {
             int base_threads = allocated_threads / k;
@@ -97,15 +98,14 @@ private:
                 std::vector<bool> next_visited = visited;
                 next_visited[next_node] = true;
 
-                workers.emplace_back(&HamiltonianSolver::search_parallel, this,
-                                     next_node, std::move(next_path), std::move(next_visited), branch_threads);
+                futures.push_back(std::async(std::launch::async, &HamiltonianSolver::search_parallel, this,
+                                             next_node, std::move(next_path), std::move(next_visited), branch_threads));
             }
 
-            int last_threads = base_threads;
             int last_node = unvisited_neighbors[k - 1];
             path.push_back(last_node);
             visited[last_node] = true;
-            search_parallel(last_node, std::move(path), std::move(visited), last_threads);
+            valid_result = search_parallel(last_node, std::move(path), std::move(visited), base_threads);
 
         } else {
             int base_neighbors = k / allocated_threads;
@@ -117,18 +117,20 @@ private:
                 std::vector<int> group(unvisited_neighbors.begin() + idx, unvisited_neighbors.begin() + idx + count);
                 idx += count;
 
-                workers.emplace_back([this, path, visited, group]() {
+                futures.push_back(std::async(std::launch::async, [this, path, visited, group]() -> std::vector<int> {
                     std::vector<int> local_path = path;
                     std::vector<bool> local_visited = visited;
                     for (int next_node : group) {
-                        if (found.load(std::memory_order_relaxed)) break;
+                        if (found.load(std::memory_order_relaxed)) return {};
                         local_visited[next_node] = true;
                         local_path.push_back(next_node);
-                        search_sequential(next_node, local_path, local_visited);
+                        std::vector<int> res = search_sequential(next_node, local_path, local_visited);
+                        if (!res.empty()) return res;
                         local_path.pop_back();
                         local_visited[next_node] = false;
                     }
-                });
+                    return {};
+                }));
             }
 
             for (int i = idx; i < k; ++i) {
@@ -136,17 +138,24 @@ private:
                 int next_node = unvisited_neighbors[i];
                 visited[next_node] = true;
                 path.push_back(next_node);
-                search_sequential(next_node, path, visited);
+                std::vector<int> res = search_sequential(next_node, path, visited);
+                if (!res.empty()) {
+                    valid_result = std::move(res);
+                    break;
+                }
                 path.pop_back();
                 visited[next_node] = false;
             }
         }
 
-        for (auto& w : workers) {
-            if (w.joinable()) {
-                w.join();
+        for (auto& fut : futures) {
+            std::vector<int> sub_res = fut.get();
+            if (valid_result.empty() && !sub_res.empty()) {
+                valid_result = std::move(sub_res);
             }
         }
+
+        return valid_result;
     }
 
 public:
@@ -155,19 +164,19 @@ public:
 
     std::vector<int> solve(int num_threads) {
         found.store(false);
-        solution.clear();
 
         if (graph.num_vertices == 0) return {};
         if (graph.num_vertices == 1) {
-            return graph.has_edge(start_vertex, start_vertex) ? std::vector<int>{start_vertex, start_vertex} : std::vector<int>{};
+            return graph.has_edge(start_vertex, start_vertex)
+                       ? std::vector<int>{start_vertex, start_vertex}
+                       : std::vector<int>{};
         }
 
         std::vector<int> initial_path = { start_vertex };
         std::vector<bool> initial_visited(graph.num_vertices, false);
         initial_visited[start_vertex] = true;
 
-        search_parallel(start_vertex, std::move(initial_path), std::move(initial_visited), num_threads);
-        return solution;
+        return search_parallel(start_vertex, std::move(initial_path), std::move(initial_visited), num_threads);
     }
 };
 

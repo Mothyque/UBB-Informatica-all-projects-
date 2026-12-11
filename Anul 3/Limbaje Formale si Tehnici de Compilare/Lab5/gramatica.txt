@@ -1,0 +1,4 @@
+S -> aA | bB | c
+A -> aA | #
+B -> bB
+C -> d | #

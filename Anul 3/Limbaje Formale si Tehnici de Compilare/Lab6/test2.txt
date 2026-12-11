@@ -1,0 +1,10 @@
+int x;
+int y;
+int z;
+
+x <- 5;
+citeste y;
+z <- x * y + 4 * 2 - 1;
+x <- z - x * 3;
+afiseaza x;
+afiseaza z;

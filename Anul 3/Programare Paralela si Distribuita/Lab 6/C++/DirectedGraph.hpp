@@ -1,44 +1,44 @@
-#ifndef DIRECTEDGRAPH_HPP
-#define DIRECTEDGRAPH_HPP
+#ifndef DIRECTED_GRAPH_HPP
+#define DIRECTED_GRAPH_HPP
 
-#include <iostream>
 #include <vector>
+#include <random>
 #include <algorithm>
 #include <numeric>
-#include <random>
 
 class DirectedGraph {
 public:
     int num_vertices;
-    std::vector<std::vector<int>> adj_list;
+    std::vector<std::vector<int>> adj;
 
-    explicit DirectedGraph(int vertices) : num_vertices(vertices), adj_list(vertices) {}
+    explicit DirectedGraph(int n) : num_vertices(n), adj(n) {}
 
     void add_edge(int u, int v) {
         if (u != v && !has_edge(u, v)) {
-            adj_list[u].push_back(v);
+            adj[u].push_back(v);
         }
     }
 
     bool has_edge(int u, int v) const {
-        return std::find(adj_list[u].begin(), adj_list[u].end(), v) != adj_list[u].end();
+        const auto& neighbors = adj[u];
+        return std::find(neighbors.begin(), neighbors.end(), v) != neighbors.end();
     }
 
     static DirectedGraph generate(int n, int average_out_degree, bool guarantee_cycle, unsigned int seed = 42) {
-        DirectedGraph graph(n);
+        DirectedGraph g(n);
         std::mt19937 rng(seed);
-        
+
         if (guarantee_cycle && n > 1) {
             std::vector<int> perm(n);
             std::iota(perm.begin(), perm.end(), 0);
-            std::shuffle(perm.begin(), perm.end(), rng);
+            std::shuffle(perm.begin() + 1, perm.end(), rng);
 
             for (int i = 0; i < n; ++i) {
                 int u = perm[i];
                 int v = perm[(i + 1) % n];
-                graph.add_edge(u, v);
+                g.add_edge(u, v);
             }
-        } 
+        }
 
         std::uniform_int_distribution<int> dist(0, n - 1);
         int target_edges = n * average_out_degree;
@@ -48,18 +48,19 @@ public:
         while (current_edges < target_edges && attempts < target_edges * 10) {
             int u = dist(rng);
             int v = dist(rng);
-            if (u != v && !graph.has_edge(u, v)) {
-                graph.add_edge(u, v);
-                ++current_edges;
+            if (u != v && !g.has_edge(u, v)) {
+                g.add_edge(u, v);
+                current_edges++;
             }
-            ++attempts;
+            attempts++;
         }
 
-        for (int i = 0; i < n; i++) {
-            std::shuffle(graph.adj_list[i].begin(), graph.adj_list[i].end(), rng);
+        for (int i = 0; i < n; ++i) {
+            std::shuffle(g.adj[i].begin(), g.adj[i].end(), rng);
         }
-        return graph;
+
+        return g;
     }
 };
 
-#endif // DIRECTEDGRAPH_HPP
+#endif // DIRECTED_GRAPH_HPP

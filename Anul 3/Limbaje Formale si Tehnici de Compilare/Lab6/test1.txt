@@ -1,0 +1,9 @@
+int a;
+int b;
+int rez;
+
+citeste a;
+citeste b;
+
+rez <- (a + b) * 3 - a * 2 + 10;
+afiseaza rez;

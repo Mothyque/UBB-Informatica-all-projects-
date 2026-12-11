@@ -26,14 +26,14 @@ bool verify_cycle(const DirectedGraph& g, const std::vector<int>& cycle, int sta
 int main(int argc, char* argv[]) {
     if (argc < 4) {
         std::cerr << "Usage: " << argv[0] << " <num_vertices> <avg_out_degree> <num_threads> [has_cycle: 1|0]\n"
-                  << "Example: " << argv[0] << " 22 4 8 42 1\n";
+                  << "Example: " << argv[0] << " 30 5 8 1\n";
         return 1;
     }
 
     int n = std::stoi(argv[1]);
     int out_degree = std::stoi(argv[2]);
     int threads = std::stoi(argv[3]);
-    bool guarantee_cycle = (argc >= 6) ? (std::stoi(argv[5]) != 0) : true;
+    bool guarantee_cycle = (argc >= 5) ? (std::stoi(argv[4]) != 0) : true;
 
     DirectedGraph g = DirectedGraph::generate(n, out_degree, guarantee_cycle);
     HamiltonianSolver solver(g, 0);
@@ -45,7 +45,7 @@ int main(int argc, char* argv[]) {
     double elapsed_ms = std::chrono::duration<double, std::milli>(end - start).count();
 
     std::cout << std::fixed << std::setprecision(3);
-    std::cout << "[C++ Multi-Level Threads] N=" << n
+    std::cout << "[C++ Multi-Level Async] N=" << n
               << " | OutDeg=" << out_degree
               << " | Threads=" << threads
               << " | Time=" << elapsed_ms << " ms";

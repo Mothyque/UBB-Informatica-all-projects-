@@ -1,0 +1,6 @@
+int a;
+int b;
+
+a <- 10 + 5
+b <- a * 2;
+afiseaza b;
