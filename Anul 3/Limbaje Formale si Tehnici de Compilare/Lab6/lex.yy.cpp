@@ -497,11 +497,12 @@ char *yytext;
 #include <iostream>
 #include <string>
 #include <cstdlib>
+#include <cstring>
 #include "parser.tab.hpp"
 
 using namespace std;
-#line 503 "lex.yy.cpp"
 #line 504 "lex.yy.cpp"
+#line 505 "lex.yy.cpp"
 
 #define INITIAL 0
 
@@ -718,10 +719,10 @@ YY_DECL
 		}
 
 	{
-#line 19 "scanner.l"
+#line 20 "scanner.l"
 
 
-#line 724 "lex.yy.cpp"
+#line 725 "lex.yy.cpp"
 
 	while ( /*CONSTCOND*/1 )		/* loops until end-of-file is reached */
 		{
@@ -790,85 +791,89 @@ do_action:	/* This label is used only to access EOF actions. */
 
 case 1:
 YY_RULE_SETUP
-#line 21 "scanner.l"
+#line 22 "scanner.l"
 { }
 	YY_BREAK
 case 2:
 YY_RULE_SETUP
-#line 23 "scanner.l"
+#line 24 "scanner.l"
 { return INT; }
 	YY_BREAK
 case 3:
 YY_RULE_SETUP
-#line 24 "scanner.l"
+#line 25 "scanner.l"
 { return CITESTE; }
 	YY_BREAK
 case 4:
 YY_RULE_SETUP
-#line 25 "scanner.l"
+#line 26 "scanner.l"
 { return AFISEAZA; }
 	YY_BREAK
 case 5:
 YY_RULE_SETUP
-#line 27 "scanner.l"
+#line 28 "scanner.l"
 { return ASSIGN; }
 	YY_BREAK
 case 6:
 YY_RULE_SETUP
-#line 29 "scanner.l"
+#line 30 "scanner.l"
 { return '+'; }
 	YY_BREAK
 case 7:
 YY_RULE_SETUP
-#line 30 "scanner.l"
+#line 31 "scanner.l"
 { return '-'; }
 	YY_BREAK
 case 8:
 YY_RULE_SETUP
-#line 31 "scanner.l"
+#line 32 "scanner.l"
 { return '*'; }
 	YY_BREAK
 case 9:
 YY_RULE_SETUP
-#line 32 "scanner.l"
+#line 33 "scanner.l"
 { return '('; }
 	YY_BREAK
 case 10:
 YY_RULE_SETUP
-#line 33 "scanner.l"
+#line 34 "scanner.l"
 { return ')'; }
 	YY_BREAK
 case 11:
 YY_RULE_SETUP
-#line 34 "scanner.l"
+#line 35 "scanner.l"
 { return ';'; }
 	YY_BREAK
 case 12:
 YY_RULE_SETUP
-#line 36 "scanner.l"
-{ return CONST; }
+#line 37 "scanner.l"
+{
+    yylval.str = strdup(yytext);
+    return CONST;
+}
 	YY_BREAK
 case 13:
 YY_RULE_SETUP
-#line 38 "scanner.l"
+#line 42 "scanner.l"
 {
     if (string(yytext).length() > 250) {
         cerr << "Eroare lexicala la linia " << yylineno 
              << ": Identificatorul depaseste 250 de caractere!\n";
         exit(1);
     }
+    yylval.str = strdup(yytext);
     return ID;
 }
 	YY_BREAK
 case 14:
 /* rule 14 can match eol */
 YY_RULE_SETUP
-#line 47 "scanner.l"
+#line 52 "scanner.l"
 { }
 	YY_BREAK
 case 15:
 YY_RULE_SETUP
-#line 49 "scanner.l"
+#line 54 "scanner.l"
 {
     cerr << "Eroare lexicala la linia " << yylineno 
          << ": Caracter necunoscut '" << yytext << "'\n";
@@ -877,10 +882,10 @@ YY_RULE_SETUP
 	YY_BREAK
 case 16:
 YY_RULE_SETUP
-#line 55 "scanner.l"
+#line 60 "scanner.l"
 ECHO;
 	YY_BREAK
-#line 883 "lex.yy.cpp"
+#line 888 "lex.yy.cpp"
 case YY_STATE_EOF(INITIAL):
 	yyterminate();
 
@@ -1897,5 +1902,5 @@ void yyfree (void * ptr )
 
 #define YYTABLES_NAME "yytables"
 
-#line 55 "scanner.l"
+#line 60 "scanner.l"
 

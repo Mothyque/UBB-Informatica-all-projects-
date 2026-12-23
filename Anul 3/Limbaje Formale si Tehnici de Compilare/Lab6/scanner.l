@@ -2,6 +2,7 @@
 #include <iostream>
 #include <string>
 #include <cstdlib>
+#include <cstring>
 #include "parser.tab.hpp"
 
 using namespace std;
@@ -33,7 +34,10 @@ SPATII      [ \t\r\n]+
 ")"         { return ')'; }
 ";"         { return ';'; }
 
-{CONST_INT} { return CONST; }
+{CONST_INT} {
+    yylval.str = strdup(yytext);
+    return CONST;
+}
 
 {ID} {
     if (string(yytext).length() > 250) {
@@ -41,6 +45,7 @@ SPATII      [ \t\r\n]+
              << ": Identificatorul depaseste 250 de caractere!\n";
         exit(1);
     }
+    yylval.str = strdup(yytext);
     return ID;
 }
 

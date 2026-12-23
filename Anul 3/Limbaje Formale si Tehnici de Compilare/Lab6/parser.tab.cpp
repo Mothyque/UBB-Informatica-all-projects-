@@ -70,8 +70,14 @@
 #line 1 "parser.y"
 
 #include <iostream>
+#include <fstream>
+#include <sstream>
+#include <string>
+#include <vector>
+#include <set>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 
 using namespace std;
 
@@ -81,7 +87,39 @@ extern FILE* yyin;
 
 void yyerror(const char* s);
 
-#line 85 "parser.tab.cpp"
+vector<string> declaredVars;
+set<string> varSet;
+stringstream codeBuf;
+int tempCount = 0;
+
+void addVar(const string& name) {
+    if (!varSet.count(name)) {
+        varSet.insert(name);
+        declaredVars.push_back(name);
+    }
+}
+
+string newTemp() {
+    tempCount++;
+    string t = "t" + to_string(tempCount);
+    addVar(t);
+    return t;
+}
+
+bool isNumber(const string& s) {
+    if (s.empty()) return false;
+    for (char c : s) {
+        if (!isdigit(static_cast<unsigned char>(c))) return false;
+    }
+    return true;
+}
+
+string asmOperand(const string& op) {
+    if (isNumber(op)) return op;
+    return "dword [rel " + op + "]";
+}
+
+#line 123 "parser.tab.cpp"
 
 # ifndef YY_CAST
 #  ifdef __cplusplus
@@ -518,10 +556,10 @@ static const yytype_int8 yytranslate[] =
 
 #if YYDEBUG
 /* YYRLINE[YYN] -- Source line where rule number YYN was defined.  */
-static const yytype_int8 yyrline[] =
+static const yytype_uint8 yyrline[] =
 {
-       0,    24,    24,    28,    29,    33,    34,    35,    39,    43,
-      47,    48,    52,    53,    54,    58,    59,    63,    64,    65
+       0,    68,    68,    72,    73,    77,    78,    79,    83,    90,
+     100,   107,   117,   126,   135,   141,   150,   156,   159,   162
 };
 #endif
 
@@ -1094,8 +1132,135 @@ yyreduce:
   YY_REDUCE_PRINT (yyn);
   switch (yyn)
     {
+  case 8: /* decl: INT ID ';'  */
+#line 83 "parser.y"
+                 {
+        addVar((yyvsp[-1].str));
+        free((yyvsp[-1].str));
+    }
+#line 1142 "parser.tab.cpp"
+    break;
 
-#line 1099 "parser.tab.cpp"
+  case 9: /* atr: ID ASSIGN expr_art ';'  */
+#line 90 "parser.y"
+                             {
+        codeBuf << "    ; " << (yyvsp[-3].str) << " <- " << (yyvsp[-1].str) << "\n";
+        codeBuf << "    mov eax, " << asmOperand((yyvsp[-1].str)) << "\n";
+        codeBuf << "    mov dword [rel " << (yyvsp[-3].str) << "], eax\n\n";
+        free((yyvsp[-3].str));
+        free((yyvsp[-1].str));
+    }
+#line 1154 "parser.tab.cpp"
+    break;
+
+  case 10: /* instr_io: CITESTE ID ';'  */
+#line 100 "parser.y"
+                     {
+        codeBuf << "    ; citeste " << (yyvsp[-1].str) << "\n";
+        codeBuf << "    lea rcx, [rel fmt_in]\n";
+        codeBuf << "    lea rdx, [rel " << (yyvsp[-1].str) << "]\n";
+        codeBuf << "    call scanf\n\n";
+        free((yyvsp[-1].str));
+    }
+#line 1166 "parser.tab.cpp"
+    break;
+
+  case 11: /* instr_io: AFISEAZA ID ';'  */
+#line 107 "parser.y"
+                      {
+        codeBuf << "    ; afiseaza " << (yyvsp[-1].str) << "\n";
+        codeBuf << "    lea rcx, [rel fmt_out]\n";
+        codeBuf << "    mov edx, dword [rel " << (yyvsp[-1].str) << "]\n";
+        codeBuf << "    call printf\n\n";
+        free((yyvsp[-1].str));
+    }
+#line 1178 "parser.tab.cpp"
+    break;
+
+  case 12: /* expr_art: expr_art '+' termen  */
+#line 117 "parser.y"
+                          {
+        string t = newTemp();
+        codeBuf << "    mov eax, " << asmOperand((yyvsp[-2].str)) << "\n";
+        codeBuf << "    add eax, " << asmOperand((yyvsp[0].str)) << "\n";
+        codeBuf << "    mov dword [rel " << t << "], eax\n";
+        free((yyvsp[-2].str));
+        free((yyvsp[0].str));
+        (yyval.str) = strdup(t.c_str());
+    }
+#line 1192 "parser.tab.cpp"
+    break;
+
+  case 13: /* expr_art: expr_art '-' termen  */
+#line 126 "parser.y"
+                          {
+        string t = newTemp();
+        codeBuf << "    mov eax, " << asmOperand((yyvsp[-2].str)) << "\n";
+        codeBuf << "    sub eax, " << asmOperand((yyvsp[0].str)) << "\n";
+        codeBuf << "    mov dword [rel " << t << "], eax\n";
+        free((yyvsp[-2].str));
+        free((yyvsp[0].str));
+        (yyval.str) = strdup(t.c_str());
+    }
+#line 1206 "parser.tab.cpp"
+    break;
+
+  case 14: /* expr_art: termen  */
+#line 135 "parser.y"
+             {
+        (yyval.str) = (yyvsp[0].str);
+    }
+#line 1214 "parser.tab.cpp"
+    break;
+
+  case 15: /* termen: termen '*' factor  */
+#line 141 "parser.y"
+                        {
+        string t = newTemp();
+        codeBuf << "    mov eax, " << asmOperand((yyvsp[-2].str)) << "\n";
+        codeBuf << "    imul eax, " << asmOperand((yyvsp[0].str)) << "\n";
+        codeBuf << "    mov dword [rel " << t << "], eax\n";
+        free((yyvsp[-2].str));
+        free((yyvsp[0].str));
+        (yyval.str) = strdup(t.c_str());
+    }
+#line 1228 "parser.tab.cpp"
+    break;
+
+  case 16: /* termen: factor  */
+#line 150 "parser.y"
+             {
+        (yyval.str) = (yyvsp[0].str);
+    }
+#line 1236 "parser.tab.cpp"
+    break;
+
+  case 17: /* factor: '(' expr_art ')'  */
+#line 156 "parser.y"
+                       {
+        (yyval.str) = (yyvsp[-1].str);
+    }
+#line 1244 "parser.tab.cpp"
+    break;
+
+  case 18: /* factor: ID  */
+#line 159 "parser.y"
+         {
+        (yyval.str) = (yyvsp[0].str);
+    }
+#line 1252 "parser.tab.cpp"
+    break;
+
+  case 19: /* factor: CONST  */
+#line 162 "parser.y"
+            {
+        (yyval.str) = (yyvsp[0].str);
+    }
+#line 1260 "parser.tab.cpp"
+    break;
+
+
+#line 1264 "parser.tab.cpp"
 
       default: break;
     }
@@ -1288,7 +1453,7 @@ yyreturnlab:
   return yyresult;
 }
 
-#line 68 "parser.y"
+#line 167 "parser.y"
 
 
 void yyerror(const char* s) {
@@ -1297,7 +1462,7 @@ void yyerror(const char* s) {
 
 int main(int argc, char* argv[]) {
     if (argc < 2) {
-        cerr << "Utilizare: " << argv[0] << " <fisier_sursa>\n";
+        cerr << "Utilizare: " << argv[0] << " <fisier_sursa> [fisier_iesire.asm]\n";
         return 1;
     }
 
@@ -1307,12 +1472,34 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
+    string outFile = (argc >= 3) ? argv[2] : "output.asm";
     yyin = file;
 
     if (yyparse() == 0) {
-        cout << "Programul este CORECT din punct de vedere sintactic!\n";
+        ofstream asmOut(outFile);
+        asmOut << "extern printf\n";
+        asmOut << "extern scanf\n";
+        asmOut << "global main\n\n";
+
+        asmOut << "section .data\n";
+        asmOut << "    fmt_in  db \"%d\", 0\n";
+        asmOut << "    fmt_out db \"%d\", 10, 0\n";
+        for (const string& v : declaredVars) {
+            asmOut << "    " << v << " dd 0\n";
+        }
+
+        asmOut << "\nsection .text\n";
+        asmOut << "main:\n";
+        asmOut << "    sub rsp, 40\n\n";
+        asmOut << codeBuf.str();
+        asmOut << "    xor eax, eax\n";
+        asmOut << "    add rsp, 40\n";
+        asmOut << "    ret\n";
+        asmOut.close();
+
+        cout << "Programul este CORECT! Codul ASM a fost generat in '" << outFile << "'.\n";
     } else {
-        cout << "Analiza sintactica s-a incheiat cu ERORI.\n";
+        cout << "Analiza sintactica s-a incheiat cu ERORI. Fisierul ASM nu a fost generat.\n";
     }
 
     fclose(file);

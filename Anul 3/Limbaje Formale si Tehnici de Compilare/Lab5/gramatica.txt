@@ -1,4 +1,2 @@
-S -> aA | bB | c
-A -> aA | #
-B -> bB
-C -> d | #
+S -> a A | c
+A -> a A | #
